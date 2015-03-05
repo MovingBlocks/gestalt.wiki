@@ -1,6 +1,6 @@
 ## Contents
 
-[Quick Start](Gestalt Module - Quick Start)
+[Quick Start](Gestalt Module: Quick Start)
 
 [Introduction](Gestalt Module - Introduction)
 
