@@ -1,15 +1,15 @@
 ## Contents
 
-[Quick Start](Gestalt Module/Quick Start)
+[Quick Start](Gestalt Module:Quick Start)
 
-[Introduction](Gestalt Module/Introduction)
+[Introduction](Gestalt Module:Introduction)
 
-[Modules](Gestalt Module/Modules)
+[Modules](Gestalt Module:Modules)
 
-[Module Registry](Gestalt Module/Module Registry)
+[Module Registry](Gestalt Module:Module Registry)
 
-[Dependency Resolution](Gestalt Module/Dependency Resolution)
+[Dependency Resolution](Gestalt Module:Dependency Resolution)
 
-[Module Environment](Gestalt Module/Module Environment)
+[Module Environment](Gestalt Module:Module Environment)
 
-[Module Sandboxing](Gestalt Module/Module Sandboxing)
+[Module Sandboxing](Gestalt Module:Module Sandboxing)
