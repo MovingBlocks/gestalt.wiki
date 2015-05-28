@@ -22,14 +22,15 @@ Both types of modules must contain a module metadata file (named 'module.info' b
         {
             "id": "BaseModule",
             "minVersion": "1.0.0",
-            "maxVersion": "2.0.0"
+            "maxVersion": "2.0.0",
+            "optional": true
         }
     ],
     "requiredPermissions" : ["network", "io"]
 }
 ```
 
-For dependencies, maxVersion is the upperbound (exclusive) for accepted versions. It is optional, and if not provided the next major version is used.
+For dependencies, "maxVersion" is the upperbound (exclusive) for accepted versions. It is optional, and if not provided the next major version is used - or next minor version if the version is below "1.0.0". Dependencies can be marked as optional if they are not required for a module to function, default is for dependencies to be mandatory.
 
 For displayName and description, a simple string can also be provided instead of a mapping of languages.
 
