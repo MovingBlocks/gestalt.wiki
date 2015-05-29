@@ -130,7 +130,7 @@ public void discoverTypes() {
 
 Modules provide virtual file systems that allow their internal file structure to be explored regardless of whether they are an archive or directory.
 
-```
+```java
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
