@@ -45,7 +45,7 @@ Each module has a ModuleMetadata object that provides the id and version, as wel
 
 Dependencies is a list of other modules the module requires. Each module is qualified by an id and a range of supported versions - minVersion (inclusive) and maxVersion (exclusive). If not specified, the maxVersion is the next major version increment of the minVersion (so a minVersion of ```1.2.3``` would have a maxVersion of ```2.0.0``` by default).
 
-Snapshot versions count as their version number, so a range of ```1.2.3``` to ```2.0.0``` would include ```1.2.3-SNAPSHOT``` but not ```2.0.0-SNAPSHOT```. A real version ```2.0.0``` is used over a snapshot version.
+Snapshot versions count as their version number, so a range of ```1.2.3``` to ```2.0.0``` would include ```1.2.3-SNAPSHOT``` but not ```2.0.0-SNAPSHOT```. A real version is used over a snapshot version.
 
 Dependencies can also be marked as ```Optional```, either true or false defaulting to false. This indicates modules that aren't required, but if present must fall within the provided version range for the module to function.
 
