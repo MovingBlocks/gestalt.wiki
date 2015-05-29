@@ -1,0 +1,1 @@
+# Gestalt Asset Core Quick Start
