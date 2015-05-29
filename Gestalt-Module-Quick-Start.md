@@ -79,23 +79,26 @@ import org.terasology.module.ModuleEnvironment;
 import org.terasology.module.sandbox.BytecodeInjector;
 import org.terasology.module.sandbox.ModuleSecurityManager;
 import org.terasology.module.sandbox.ModuleSecurityPolicy;
+import org.terasology.module.sandbox.StandardPermissionProviderFactory;
 
 public ModuleEnvironment establishSecureModuleEnvironment() {
-    ModuleSecurityManager securityManager = new ModuleSecurityManager();
+    StandardPermissionProviderFactory permissionProviderFactory = new StandardPermissionProviderFactory();
 
     // Establish standard permissions
-    securityManager.getBasePermissionSet().addAPIPackage("com.example.api");
-    securityManager.getBasePermissionSet().addAPIPackage("sun.reflect");
-    securityManager.getBasePermissionSet().addAPIClass(String.class);
+    permissionProviderFactory.getBasePermissionSet().addAPIPackage("com.example.api");
+    permissionProviderFactory.getBasePermissionSet().addAPIPackage("sun.reflect");
+    permissionProviderFactory.getBasePermissionSet().addAPIClass(String.class);
 
     // Add optional permission set "io"
     PermissionSet ioPermissionSet = new PermissionSet();
     ioPermissionSet.addAPIPackage("java.io");
-    securityManager.addPermissionSet("io", ioPermissionSet);
+    permissionProviderFactory.addPermissionSet("io", ioPermissionSet);
 
+    // Installs the security manager to restrict access to permissions
+    System.setSecurityManager(new ModuleSecurityManager());
+    // Installs a policy that relaxes permission access for non-module code
     Policy.setPolicy(new ModuleSecurityPolicy());
-    System.setSecurityManager(securityManager);
-    return new ModuleEnvironment(determineModuleSet(), securityManager,
+    return new ModuleEnvironment(determineModuleSet(), permissionProviderFactory,
             Collections.<BytecodeInjector>emptyList());
 }
 ```
@@ -103,7 +106,7 @@ public ModuleEnvironment establishSecureModuleEnvironment() {
 In addition to manually populating the security manager's api, the APIScanner can be used to populate it with all @API annotated classes and packages from classpath modules:
 
 ```java
-new APIScanner(securityManager).scan(buildModuleRegistry());
+new APIScanner(permissionProviderFactory).scan(buildModuleRegistry());
 ```
 
 ### Discover classes from a module
@@ -120,6 +123,22 @@ public void discoverTypes() {
     environment.getSubtypesOf(SomeInterface.class, new FromModule(environment, new Name("ModuleId")));
 
     Name moduleId = environment.getModuleProviding(someDiscoveredClass);
+}
+```
+
+### Accessing files from a Module
+
+Modules provide virtual file systems that allow their internal file structure to be explored regardless of whether they are an archive or directory.
+
+```
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+public void accessFileInModule() {
+    ModuleEnvironment environment = establishSecureModuleEnvironment();
+    Module module = environment.get(new Name("core"));
+    Path dataFilePath = module.getFileSystem().getPath("data", "fruits", "banana.txt");
+    // ... Work with dataFilePath as any other path ...
 }
 ```
 
