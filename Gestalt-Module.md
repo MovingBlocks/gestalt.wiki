@@ -12,6 +12,6 @@
 
 [Module Environment](Module Environment)
 
-[Module Filesystem](Module FileSystem)
+[Module FileSystem](Module FileSystem)
 
 [Module Sandboxing](Module Sandboxing)
