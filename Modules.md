@@ -26,22 +26,29 @@ ClasspathModule module = ClasspathModule.create(metadata, MyClass.class, Another
 ClasspathModule module = ClasspathModule.create(metadata, MyClass.class.getProtectionDomain().getCodeSource());
 ```
 
+
 ## Locations and Classpaths
 
 Modules provide a list of locations and classpaths that compose them. Locations are the root files and directories, while classpaths are the code locations within them.
+
 
 ## Module Metadata
 
 Each module has a ModuleMetadata object that provides the id and version, as well as other metadata describing the module. The built-in information is:
 
 * Id - the identifying name of the module. A module id is a Name - a case-insensitive string - so "core", "CORE", and "Core" are all equal Names. 
-* Version - the identifying version of the module. Versions are [Semantic Versions](http://semver.org/) composed of three numbers - major, minor and patch - separated by periods. Some examples are ```2.0.0```, ```1.7.3``` and ```4.1.3```.
+* Version - the identifying version of the module. Versions are [Semantic Versions](http://semver.org/) composed of three numbers - major, minor and patch - separated by periods. Some examples are ```2.0.0```, ```1.7.3``` and ```4.1.3```. Snapshot versions are also supported with a ```-SNAPSHOT``` suffix.
 * DisplayName - the internationalised name of the module suitable for display.
 * Description - the internationalised description of the module suitable for display.
 * Dependencies - information on what other modules are required by the module.
 * RequiredPermissions - any additional permissions that the module requires.
 
 Dependencies is a list of other modules the module requires. Each module is qualified by an id and a range of supported versions - minVersion (inclusive) and maxVersion (exclusive). If not specified, the maxVersion is the next major version increment of the minVersion (so a minVersion of ```1.2.3``` would have a maxVersion of ```2.0.0``` by default).
+
+Snapshot versions count as their version number, so a range of ```1.2.3``` to ```2.0.0``` would include ```1.2.3-SNAPSHOT``` but not ```2.0.0-SNAPSHOT```. A real version ```2.0.0``` is used over a snapshot version.
+
+Dependencies can also be marked as ```Optional```, either true or false defaulting to false. This indicates modules that aren't required, but if present must fall within the provided version range for the module to function.
+
 
 ## Reflections and Reflections Cache
 
@@ -56,6 +63,7 @@ Reflections reflections = new ConfigurationBuilder()
                 .build()
 reflections.save(sourceSets.main.output.classesDir.toString() + "/reflections.cache")
 ```
+
 
 # Loading Modules
 
@@ -72,6 +80,7 @@ scanner.scan(registry, path, additionalPath);
 By default the ModulePathScanner expects modules to follow these structural conventions, although they can be overridden though the ModuleLoader the path scanner uses:
 * Compiled code for PathModules is expected to be under build/classes from the root path of a PathModule.
 * Metadata is expected to be in a file called module.info in the root of each module.
+
 
 ## Metadata File Format
 
@@ -92,13 +101,14 @@ Module metadata uses a json format that looks like this:
         {
             "id": "Base",
             "minVersion": "1.0.0",
-            "maxVersion": "2.0.0"
+            "maxVersion": "2.0.0",
+            "optional": false
         }
     ]
 }
 ```
 
-This corresponds to the core metadata attributes. If you don't care about supporting multiple languages, displayName and description can be simplified to
+This corresponds to the core metadata attributes. If you don't need to support multiple languages, displayName and description can be simplified to
 
 ```json
 {
