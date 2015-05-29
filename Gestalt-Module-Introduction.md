@@ -9,3 +9,4 @@ Major features include:
 * Secure sandboxing of module code, restricting available classes, packages and permissions.
 * Support for optional sets of additional permissions that modules can request.
 * Discovery of classes of interest within modules.
+* Access files in a module through Java 7's nio FileSystem.
