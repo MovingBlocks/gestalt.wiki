@@ -63,3 +63,46 @@ public class Book extends Asset<BookData> {
     }
 }
 ```
+
+## Establishing an AssetTypeManager
+
+AssetTypeManager is is the central manager for all asset types. ModuleAwareAssetTypeManager will set up asset types to read 
+
+```java
+ModuleAwareAssetTypeManager assetTypeManager = new ModuleAwareAssetTypeManager();
+assetTypeManager.registerCoreAssetType(Book.class, Book::new, "books");
+assetTypeManager.switchEnvironment(moduleEnvironment);
+```
+
+## Obtaining Assets
+
+```java
+AssetManager assetManager = new AssetManager(assetTypeManager);
+Optional<Book> myBook = assetManager.getAsset("engine:mybook", Book.class);
+```
+
+```java
+Optional<Book> myBook = assetManager.getAsset("engine:mybook", Book.class);
+```
+
+```java
+Set<ResourceUrn> bookUrns = assetManager.getAvailableAssets(Book.class);
+```
+
+## Programatically creating/reloading Assets
+
+```java
+BookData data = new BookData();
+Book myBook = assetManager.loadAsset(new ResourceUrn("engine:mybook"), data, Book.class);
+```
+
+```java
+BookData data = new BookData();
+myBook.reload(data);
+```
+
+## AssetDataProducers
+
+``java
+
+```
