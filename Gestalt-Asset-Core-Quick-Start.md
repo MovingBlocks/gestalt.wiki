@@ -64,6 +64,8 @@ public class Book extends Asset<BookData> {
 }
 ```
 
+TODO: Format
+
 ## Establishing an AssetTypeManager
 
 AssetTypeManager is is the central manager for all asset types. ModuleAwareAssetTypeManager will set up asset types to read 
@@ -103,6 +105,8 @@ myBook.reload(data);
 
 ## AssetDataProducers
 
-``java
+```java
 
 ```
+
+## Reload assets changed on disk
