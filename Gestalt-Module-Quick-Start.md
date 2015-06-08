@@ -128,7 +128,7 @@ public void discoverTypes() {
 
 ### Accessing files from a Module
 
-Modules provide virtual file systems that allow their internal file structure to be explored regardless of whether they are an archive or directory.
+ModuleEnvironments provide virtual file systems that allow the internal file structure of their modules to be explored regardless of whether they are an archive or directory.
 
 ```java
 import java.nio.file.Path;
@@ -136,8 +136,8 @@ import java.nio.file.Paths;
 
 public void accessFileInModule() {
     ModuleEnvironment environment = establishSecureModuleEnvironment();
-    Module module = environment.get(new Name("core"));
-    Path dataFilePath = module.getFileSystem().getPath("data", "fruits", "banana.txt");
+    // Obtain a path to "banana.txt" in the "fruits" subdirectory of the "core" module 
+    Path dataFilePath = environment.getFileSystem().getPath("core", "fruits", "banana.txt");
     // ... Work with dataFilePath as any other path ...
 }
 ```
