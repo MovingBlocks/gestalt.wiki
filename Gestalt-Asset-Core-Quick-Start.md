@@ -113,11 +113,63 @@ where the assetFolderName is the folderName in the annotation or ```registerCore
 
 ## Asset Formats
 
-Specific to the ModuleAwareAssetTypeManager is support for Asset Formats - these are used to load assets from files within modules.
+Specific to the ModuleAwareAssetTypeManager is support for Asset Formats - these are used to load assets from files within modules and convert them into asset data.
+
+For simple formats, this can be done as simple as:
+
+```java
+@RegisterAssetFileFormat
+public class BookFileFormat extends AbstractAssetFileFormat<BookData> {
+
+    public BookFileFormat() {
+        // Supported file extensions
+        super("book");
+    }
+
+    @Override
+    public BookData load(ResourceUrn urn, List<AssetDataFile> inputs) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputs.get(0).openStream(), Charsets.UTF_8))) {
+            return new BookData(CharStreams.readLines(reader));
+        }
+    }
+}
+```
+
+## Supplemental Formats
 
 ## Overrides
 
+ModuleAwareAssetTypeManager supports modules providing overrides for asset defined by other modules in their
+dependency tree - asset files that will be used instead of the original files. These simply go in the appropriate ```\overrides\moduleName\assetFolder``` path, where moduleName is the name of the module providing the original asset.
+
+Overrides use the same formats as normal assets, including supplemental formats.
+
 ## Deltas
+
+ModuleAwareAssetTypeManager supports modules providing deltas for asset defined by other modules in their
+dependency tree - these are applied to the asset data after it is loaded from the original module, and before they are loaded into assets. These go in the appropriate ```\deltas\moduleName\assetFolder``` path, where moduleName is the name of the module providing the original asset.
+
+Deltas are more flexible than overrides because multiple modules can provide deltas.
+
+To support deltas specific formats are needed:
+
+```java
+@RegisterAssetDeltaFileFormat
+public class TextDeltaFileFormat extends AbstractAssetAlterationFileFormat<TextData> {
+
+    public TextDeltaFileFormat() {
+        // File extensions
+        super("delta");
+    }
+
+    @Override
+    public void apply(AssetDataFile input, TextData assetData) throws IOException {
+        try (InputStreamReader reader = new InputStreamReader(input.openStream(), Charsets.UTF_8)) {
+            // Apply changes to the provided TextData based on the input
+        }
+    }
+}
+```
 
 ## Obtaining Assets
 
