@@ -137,6 +137,27 @@ public class BookFileFormat extends AbstractAssetFileFormat<BookData> {
 
 ## Supplemental Formats
 
+It can be desirable to support files that provide additional information regardless of what format is being used (e.g. you might have metadata files to go with textures to provide settings on how they are loaded). This can be achieved with supplemental formats:
+
+```java
+@RegisterAssetSupplementalFileFormat
+public class TextMetadataFileFormat extends AbstractAssetAlterationFileFormat<TextData> {
+
+    public TextMetadataFileFormat() {
+        // File extensions
+        super("info");
+    }
+
+    @Override
+    public void apply(AssetDataFile input, TextData assetData) throws IOException {
+        try (InputStreamReader reader = new InputStreamReader(input.openStream(), Charsets.UTF_8)) {
+            String metadata = Joiner.on("/n").join(CharStreams.readLines(reader));
+            assetData.setMetadata(metadata);
+        }
+    }
+}
+```
+
 ## Overrides
 
 ModuleAwareAssetTypeManager supports modules providing overrides for asset defined by other modules in their
