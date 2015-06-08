@@ -101,14 +101,14 @@ public class Book extends Asset<BookData> {
 
 ## Obtaining Assets
 
+Assets can most easily be obtained by using an AssetManager - a wrapper for an AssetTypeManager providing convenience methods for working with assets. Assets are referred to with a ResourceUrn typically with the structure "moduleName:assetName". If the asset is not yet loaded but available from an AssetDataProducer, the asset will be loaded and returned.
+
 ```java
 AssetManager assetManager = new AssetManager(assetTypeManager);
 Optional<Book> myBook = assetManager.getAsset("engine:mybook", Book.class);
 ```
 
-```java
-Optional<Book> myBook = assetManager.getAsset("engine:mybook", Book.class);
-```
+It is also possible to get a set of available asset urns:
 
 ```java
 Set<ResourceUrn> bookUrns = assetManager.getAvailableAssets(Book.class);
@@ -133,3 +133,29 @@ myBook.reload(data);
 ```
 
 ## Reload assets changed on disk
+
+## Contextual Asset Resolution
+
+It is possible to attempt to obtain an asset with an incomplete urn (missing the moduleName).
+
+```java
+// Will return an asset iff there is only one module providing an asset with the resourceName "myBook"
+Optional<Book> myBook = assetManager.getAsset("mybook", Book.class);
+// Will return a list of all possible ResourceUrns with an resourceName "myBook"
+Set<ResourceUrn> options = resolve("mybook", Book.class);
+```
+
+This can be further tailored by providing a module context to resolve within. This will restrict the search for possible assets to the specified module and its dependency tree. Additionally if an asset from that module has the desired resourceName it will be used.
+
+```java
+Optional<Book> myBook = assetManager.getAsset("mybook", Book.class, new Name("engine));
+Set<ResourceUrn> options = resolve("mybook", Book.class, new Name("engine));
+```
+
+It is also possible to specify a context using the ContextManager - this will automatically be used if no context is specified. This can be leveraged to set the context for all resolutions to a desired module before executing code from that module.
+
+```java
+try (Context ignored = ContextManager.beginContext(new Name("engine")) {
+    Optional<Book> myBook = assetManager.getAsset("mybook", Book.class);
+}
+```
