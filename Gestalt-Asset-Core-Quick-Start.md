@@ -80,7 +80,9 @@ although if your constructor meets the signature, you may be able to get away wi
 
 ## Establishing an AssetTypeManager
 
-AssetTypeManager is is the central manager for all asset types. ModuleAwareAssetTypeManager will set up asset types to read 
+AssetTypeManager is is the central manager for all asset types. ModuleAwareAssetTypeManager is the recommended asset type manager that hooks into a ModuleEnvironment and makes available assets from within the module's files.
+
+When setting up the ModuleAwareAssetTypeManager, you can register core asset types - these will survive environment switches with their assets either reloaded (if still available in the new environment) or disposed. 
 
 ```java
 ModuleAwareAssetTypeManager assetTypeManager = new ModuleAwareAssetTypeManager();
@@ -99,6 +101,24 @@ public class Book extends Asset<BookData> {
 }
 ```
 
+When using the ModuleAwareAssetTypeManager, modules are expected to have the following directory structure for assets:
+
+```
+\assets\assetFolderName - normal assets
+\deltas\moduleName\assetFolderName - for asset deltas
+\overrides\moduleName\assetFolderName - for overrides
+```
+
+where the assetFolderName is the folderName in the annotation or ```registerCoreAssetType()``` method call.
+
+## Asset Formats
+
+Specific to the ModuleAwareAssetTypeManager is support for Asset Formats - these are used to load assets from files within modules.
+
+## Overrides
+
+## Deltas
+
 ## Obtaining Assets
 
 Assets can most easily be obtained by using an AssetManager - a wrapper for an AssetTypeManager providing convenience methods for working with assets. Assets are referred to with a ResourceUrn typically with the structure "moduleName:assetName". If the asset is not yet loaded but available from an AssetDataProducer, the asset will be loaded and returned.
@@ -116,21 +136,33 @@ Set<ResourceUrn> bookUrns = assetManager.getAvailableAssets(Book.class);
 
 ## Programatically creating/reloading Assets
 
+Assets can be programatically created by creating the appropriate asset data object and then loading it through an AssetManager. If the asset with the given ResourceUrn already exists it will be reloaded.
+
 ```java
 BookData data = new BookData();
 Book myBook = assetManager.loadAsset(new ResourceUrn("engine:mybook"), data, Book.class);
 ```
 
+In addition to loading over an existing asset, reloading can be triggered directly:
+
 ```java
 BookData data = new BookData();
-myBook.reload(data);
+myBook.reload(data)
 ```
 
 ## AssetDataProducers
 
+AssetDataProducers produce AssetData 
+
 ```java
 
 ```
+
+
+
+
+
+## Disposing Assets
 
 ## Reload assets changed on disk
 
