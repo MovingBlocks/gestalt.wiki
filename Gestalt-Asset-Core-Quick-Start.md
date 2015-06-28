@@ -4,7 +4,7 @@
 
 There are two important classes when defining a new asset type.
 
-Firstly, the AssetData class provides an implementation-agnostic representation of the data needed to create the asset:
+Firstly, the AssetData class provides an implementation-agnostic (so not tied to a particular technology like OpenGL) representation of the data needed to create the asset:
 
 ```java
 public class BookData implements AssetData {
@@ -76,7 +76,7 @@ public class BookFactory implements AssetFactory<Book, BookData> {
 }
 ```
 
-although if your constructor meets the signature, you may be able to get away with a method reference (e.g. ```BookAsset::new```
+although if your constructor meets the signature, you may be able to get away with a method reference (e.g. ```(AssetFactory<Book, BookData>) BookAsset::new```)
 
 ## Establishing an AssetTypeManager
 
@@ -103,11 +103,10 @@ public class Book extends Asset<BookData> {
 
 When using the ModuleAwareAssetTypeManager, modules are expected to have the following directory structure for assets:
 
-```
-\assets\assetFolderName - normal assets
-\deltas\moduleName\assetFolderName - for asset deltas
-\overrides\moduleName\assetFolderName - for overrides
-```
+
+```\assets\assetFolderName``` - normal assets
+```\deltas\moduleName\assetFolderName``` - for asset deltas
+```\overrides\moduleName\assetFolderName``` - for overrides
 
 where the assetFolderName is the folderName in the annotation or ```registerCoreAssetType()``` method call.
 
@@ -170,7 +169,7 @@ Overrides use the same formats as normal assets, including supplemental formats.
 ModuleAwareAssetTypeManager supports modules providing deltas for asset defined by other modules in their
 dependency tree - these are applied to the asset data after it is loaded from the original module, and before they are loaded into assets. These go in the appropriate ```\deltas\moduleName\assetFolder``` path, where moduleName is the name of the module providing the original asset.
 
-Deltas are more flexible than overrides because multiple modules can provide deltas.
+Deltas are more flexible than overrides because multiple modules can provide deltas, and changes to the original asset can be retained. However they can be harder to implement.
 
 To support deltas specific formats are needed:
 
@@ -209,7 +208,7 @@ Set<ResourceUrn> bookUrns = assetManager.getAvailableAssets(Book.class);
 
 ## Programatically creating/reloading Assets
 
-Assets can be programatically created by creating the appropriate asset data object and then loading it through an AssetManager. If the asset with the given ResourceUrn already exists it will be reloaded.
+Assets can be programatically created by creating the appropriate asset data object and then loading it through an AssetManager. If the asset with the given ResourceUrn already exists it will be reloaded with the new data.
 
 ```java
 BookData data = new BookData();
@@ -225,19 +224,48 @@ myBook.reload(data)
 
 ## AssetDataProducers
 
-AssetDataProducers produce AssetData 
+AssetDataProducers produce AssetData programmatically based on a requesting urn - this provides a way to support procedural assets that are identified, reused, loaded on demand, and can be saved and reloaded via asset urn.
 
 ```java
+@RegisterAssetDataProducer
+public class BookDataProducer implements AssetDataProducer<BookData> {
 
+    @Override
+    public Set<ResourceUrn> getAvailableAssetUrns() {
+        // Optionally provide any AssetUrns this producer can produce
+        return Collections.emptySet();
+    }
+
+    @Override
+    public Set<Name> getModulesProviding(Name resourceName) {
+        // Provide the modules that can produce an asset with that name, if any (used for urn resolution)
+        return Collections.emptySet();
+    }
+
+    @Override
+    public ResourceUrn redirect(ResourceUrn urn) {
+        // Provides the urn of an asset to actually load when a request is made to load the given urn 
+        return urn;
+    }
+
+    @Override
+    public Optional<BookData> getAssetData(ResourceUrn urn) throws IOException {
+        // Produces asset data for the given urn 
+        if (urn.getResourceName().equals(new Name("procedural")) && !urn.getFragmentName().isEmpty()) {
+            BookData data = new BookData();
+            data.setTitle(urn.getFragmentName().toString());
+            return Optional.of(data);
+        }
+        return Optional.empty();
+    }
+}
 ```
-
-
-
-
 
 ## Disposing Assets
 
 ## Reload assets changed on disk
+
+## Redirects
 
 ## Contextual Asset Resolution
 
