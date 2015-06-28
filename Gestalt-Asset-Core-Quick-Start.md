@@ -269,6 +269,17 @@ public class BookDataProducer implements AssetDataProducer<BookData> {
 
 ## Redirects
 
+The ModuleAwareAssetTypeManager supports modules providing redirects - breadcrumbs that point an asset urn to another asset urn. This allows for renaming an asset, or moving an asset to another module, without breaking dependent modules that may make use of an asset.
+
+A redirect file simply has the name of an asset with the ```.redirect``` file extension and lives in the appropriate assets subdirectory for the type of asset being redirected. The contents of the file is just the urn to redirect to.
+
+Example - ```assets/books/test.redirect``` in the engine module
+```
+engine:newTarget
+```
+Redirects engine:test to engine:newTarget.
+
+
 ## Contextual Asset Resolution
 
 It is possible to attempt to obtain an asset with an incomplete urn (missing the moduleName).
