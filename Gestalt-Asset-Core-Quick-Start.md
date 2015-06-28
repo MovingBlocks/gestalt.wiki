@@ -273,7 +273,7 @@ The ModuleAwareAssetTypeManager supports modules providing redirects - breadcrum
 
 A redirect file simply has the name of an asset with the ```.redirect``` file extension and lives in the appropriate assets subdirectory for the type of asset being redirected. The contents of the file is just the urn to redirect to.
 
-Example - ```assets/books/test.redirect``` in the engine module
+Example - ```assets/books/test.redirect``` in the engine module containing:
 ```
 engine:newTarget
 ```
