@@ -105,7 +105,9 @@ When using the ModuleAwareAssetTypeManager, modules are expected to have the fol
 
 
 ```\assets\assetFolderName``` - normal assets
+
 ```\deltas\moduleName\assetFolderName``` - for asset deltas
+
 ```\overrides\moduleName\assetFolderName``` - for overrides
 
 where the assetFolderName is the folderName in the annotation or ```registerCoreAssetType()``` method call.
