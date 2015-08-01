@@ -265,7 +265,15 @@ public class BookDataProducer implements AssetDataProducer<BookData> {
 
 ## Disposing Assets
 
+Assets can be disposed using the ```dispose()``` method. This calls their ```doDispose()``` method to release any resources they use, and then removes them from management. After disposal an asset cannot be used or reloaded.
+
+All assets are disposed when AssetTypes are closed.
+
+If using ModuleAwareAssetTypeManager, when switching environments any loaded assets not provided by the new environment are disposed.
+
 ## Reload assets changed on disk
+
+ModuleAwareAssetTypeManager allows assets changing on disk to be reloaded, using the ```reloadChangedOnDisk()``` method. This will work for any asset in a directory module.
 
 ## Redirects
 
