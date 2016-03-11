@@ -48,12 +48,6 @@ public class Book extends Asset<BookData> {
         body = data.getBody();
     }
 
-    @Override
-    protected void doDispose() {
-        title = "";
-        body = "";
-    }
-
     public String getTitle() {
         return title;
     }
