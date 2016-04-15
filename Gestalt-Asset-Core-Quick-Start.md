@@ -34,8 +34,7 @@ Then there is the Asset class itself, which may be implementation specific (e.g.
 ```java
 public class Book extends Asset<BookData> {
 
-    private String title;
-    private String body;
+    private int openBookId;
 
     public Book(ResourceUrn urn, AssetType<?, BookData> type, BookData data) {
         super(urn, type);
@@ -44,16 +43,19 @@ public class Book extends Asset<BookData> {
 
     @Override
     protected void doReload(BookData data) {
-        title = data.getTitle();
-        body = data.getBody();
+        if (openBookId == 0) {
+            openBookId = OpenBooKLibrary.createBook();
+        }
+        OpenBookLibrary.writeTitle(openBookId, data.getTitle());
+        OpenBookLibrary.writeBody(oopenBookId, data.getBody());
     }
 
     public String getTitle() {
-        return title;
+        return OpenBookLibrary.readTitle(openBookId);
     }
 
     public String getBody() {
-        return body;
+        return OpenBookLibrary.readBody(openBookId);
     }
 }
 ```
@@ -259,11 +261,49 @@ public class BookDataProducer implements AssetDataProducer<BookData> {
 
 ## Disposing Assets
 
-Assets can be disposed using the ```dispose()``` method. This calls their ```doDispose()``` method to release any resources they use, and then removes them from management. After disposal an asset cannot be used or reloaded.
+Assets can be disposed using the ```dispose()``` method. This activates their disposal hook to clean up any resources they use and removes them from asset management. After disposal an asset cannot be used or reloaded.
+
+Additionally any instance assets that are no longer being referenced are automatically queued for disposal, which can be trigger by ```AssetType::processDisposal``` or ```AssetTypeManager::disposedUnusedAssets```.
 
 All assets are disposed when AssetTypes are closed.
 
 If using ModuleAwareAssetTypeManager, when switching environments any loaded assets not provided by the new environment are disposed.
+
+## Disposal Hooks
+
+Each asset has a disposal hook, onto which an action to enact when an asset is disposed can be registered. It is advisable that these actions do not reference the asset - the disposal hook system is designed to allow an asset to be disposed after it is garbage collected, and having the disposal hook reference the asset would prevent it being garbage collected. Often you will want to place the resources that need to be disposed inside the disposal action as a result.
+
+```
+public class OpenGLTexture {
+    private final TextureResources resources;
+
+    public OpenGLTexture(ResourceUrn urn, AssetType<?, TextureData> assetType, TextureData data) {
+        super(urn, assetType);
+        this.resources = new TextureResources();
+        getDisposalHook().setDisposeAction(resources);
+        reload(data);
+    }
+
+    private static class TextureResources implements Runnable {
+
+        private volatile int id;
+
+        private final List<Runnable> disposalSubscribers = Lists.newArrayList();
+
+        @Override
+        public void run() {
+            if (id != 0) {
+               OpenGL.deleteTexture(id);
+               id = 0;
+            }
+        }
+
+        public int getId() {
+            return id;
+        }
+    }
+}
+```
 
 ## Reload assets changed on disk
 
