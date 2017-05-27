@@ -1,17 +1,17 @@
 ## Contents
 
-[Quick Start](Gestalt Module Quick Start)
+[[Quick Start|Gestalt Module Quick Start]]
 
-[Introduction](Gestalt Module Introduction)
+[[Introduction|Gestalt Module Introduction]]
 
-[Modules](Modules)
+[[Modules|Modules]]
 
-[Module Registry](Module Registry)
+[[Module Registry|Module Registry]]
 
-[Dependency Resolution](Dependency Resolution)
+[[Dependency Resolution|Dependency Resolution]]
 
-[Module Environment](Module Environment)
+[[Module Environment|Module Environment]]
 
-[Module FileSystem](Module FileSystem)
+[[Module FileSystem|Module FileSystem]]
 
-[Module Sandboxing](Module Sandboxing)
+[[Module Sandboxing|Module Sandboxing]]
