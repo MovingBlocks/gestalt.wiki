@@ -45,7 +45,6 @@ import org.terasology.module.TableModuleRegistry;
 
 public ModuleRegistry buildModuleRegistry() {
     ModuleRegistry registry = new TableModuleRegistry();
-    registry.add(buildClasspathModule());
     new ModulePathScanner().scan(registry, Paths.get(""));
     return registry;
 }
