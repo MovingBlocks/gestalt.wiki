@@ -1,5 +1,5 @@
 ## Contents
 
-[Quick Start](Gestalt Asset Core Quick Start)
+[[Quick Start|Gestalt Asset Core Quick Start]]
 
-[Introduction](Gestalt Asset Core Introduction)
+[[Introduction|Gestalt Asset Core Introduction]]
