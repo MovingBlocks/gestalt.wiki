@@ -147,7 +147,7 @@ Often it is good to have some part (or all) of the classpath to act as a module.
 
 ```java
 import org.terasology.module.Module;
-import org.terasology.module.ClasspathModule;
+import org.terasology.module.ModuleFactory;
 import org.terasology.module.ModuleMetadata;
 import org.terasology.naming.Name;
 import org.terasology.naming.Version;
@@ -157,7 +157,8 @@ public Module buildClasspathModule() {
     metadata.setId(new Name("Core"));
     metadata.setVersion(new Version("1.0.0"));
     try {
-        return ClasspathModule.create(metadata, getClass());
+        // Includes directories on the classpath, which is useful when running in an IDE.
+        return factory.createClasspathModule(metadata, true, getClass());
     } catch (URISyntaxException e) {
         throw new RuntimeException("Source location could not be converted to URI", e);
     }
