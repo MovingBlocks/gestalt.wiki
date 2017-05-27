@@ -7,6 +7,6 @@ Gestalt is a set of Java libraries providing core game engine capabilities. Thes
 
 ## Contents
 
-[Gestalt Module](Gestalt Module)
+[[Gestalt Module|Gestalt Module]]
 
-[Gestalt Asset Core](Gestalt Asset Core)
+[[Gestalt Asset Core|Gestalt Asset Core]]
