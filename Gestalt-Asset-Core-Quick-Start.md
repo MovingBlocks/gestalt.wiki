@@ -336,8 +336,8 @@ Set<ResourceUrn> options = resolve("mybook", Book.class);
 This can be further tailored by providing a module context to resolve within. This will restrict the search for possible assets to the specified module and its dependency tree. Additionally if an asset from that module has the desired resourceName it will be used.
 
 ```java
-Optional<Book> myBook = assetManager.getAsset("mybook", Book.class, new Name("engine));
-Set<ResourceUrn> options = resolve("mybook", Book.class, new Name("engine));
+Optional<Book> myBook = assetManager.getAsset("mybook", Book.class, new Name("engine"));
+Set<ResourceUrn> options = resolve("mybook", Book.class, new Name("engine"));
 ```
 
 It is also possible to specify a context using the ContextManager - this will automatically be used if no context is specified. This can be leveraged to set the context for all resolutions to a desired module before executing code from that module.
