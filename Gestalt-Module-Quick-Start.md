@@ -93,10 +93,10 @@ public ModuleEnvironment establishSecureModuleEnvironment() {
     ioPermissionSet.addAPIPackage("java.io");
     permissionProviderFactory.addPermissionSet("io", ioPermissionSet);
 
-    // Installs the security manager to restrict access to permissions
-    System.setSecurityManager(new ModuleSecurityManager());
     // Installs a policy that relaxes permission access for non-module code
     Policy.setPolicy(new ModuleSecurityPolicy());
+    // Installs the security manager to restrict access to permissions
+    System.setSecurityManager(new ModuleSecurityManager());
     return new ModuleEnvironment(determineModuleSet(), permissionProviderFactory,
             Collections.<BytecodeInjector>emptyList());
 }
