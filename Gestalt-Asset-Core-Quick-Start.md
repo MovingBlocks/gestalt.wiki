@@ -47,7 +47,7 @@ public class Book extends Asset<BookData> {
             openBookId = OpenBooKLibrary.createBook();
         }
         OpenBookLibrary.writeTitle(openBookId, data.getTitle());
-        OpenBookLibrary.writeBody(oopenBookId, data.getBody());
+        OpenBookLibrary.writeBody(openBookId, data.getBody());
     }
 
     public String getTitle() {
