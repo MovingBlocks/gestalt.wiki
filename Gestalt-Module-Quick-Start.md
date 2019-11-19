@@ -24,7 +24,7 @@ Both types of modules must contain a module metadata file (named 'module.json' b
             "id": "BaseModule",
             "minVersion": "1.0.0",
             "maxVersion": "2.0.0",
-            "optional": true // Defaults to false
+            "optional": true 
         }
     ],
     "requiredPermissions" : ["network", "io"]
