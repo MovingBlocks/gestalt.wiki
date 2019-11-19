@@ -2,7 +2,13 @@
 
 gestalt-module is a library providing support for "modules" of assets and code. These can be embedded as part of the application, or discovered and loaded at runtime. This, together with a dependency resolution system, provides core support for mods and extensions.
 
-Extension modules are also sandboxed, providing a layer of security that prevents modules from loading and accessing arbitrary classes. This is intended to help protect users from modules they may download by allowing the game to specify what should be available to them. A typical scenario would be preventing mods from directly using IO classes, which may allow them to delete a user's files.  The sandbox includes support for permission sets, where modules may request access to additional sets of classes - a module may request access to IO classes, which should be relayed to users for approval.
+Major features include:
+
+* Runtime discovery of available modules.
+* Ability to resolve compatible sets of modules out of a variety of versions and dependencies.
+* Secure sandboxing of module code, restricting available classes, packages and permissions.
+* Support for optional sets of additional permissions that modules can request.
+* Querying of classes and resources within modules.
 
 ## Contents
 
