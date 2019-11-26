@@ -24,11 +24,7 @@ An important part of each module is a reflections manifest - this provides a lis
 
 ## Custom Modules
 
-It is also possible to create modules which are composed of any combination of file sources for resources, directories and archives containing classes to load and a predicate determining what already loaded classes to include in the module. The constructor for Module is:
-
-```java
-public Module(ModuleMetadata metadata, ModuleFileSource fileSources, Collection<File> classpaths, Reflections moduleManifest, Predicate<Class<?>> classPredicate) ...
-```
+It is also possible to create modules which are composed of any combination of file sources for resources, directories and archives containing classes to load and a predicate determining what already loaded classes to include in the module. See [Module's constructor](https://github.com/MovingBlocks/gestalt/blob/develop/gestalt-module/src/main/java/org/terasology/gestalt/module/Module.java).
 
 ## Module Metadata
 
