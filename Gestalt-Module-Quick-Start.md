@@ -5,7 +5,7 @@ There are three basic types of module:
 * An archive module is a packed file (e.g. zip, or jar/aar).
 * A package module is a the contents of a package on the classpath.
 
-A directory module can have compiled code - this should be under `/build/classes` (by default).
+A directory module can have compiled code - this should be under `/build/classes` (by default). A directory module can also contain libraries in the `/libs' (by default).
 
 Both types of modules must contain a module metadata file (named 'module.json' by default) at their root. This is a json file with the following format:
 
@@ -111,8 +111,6 @@ public ModuleEnvironment establishSecureModuleEnvironment() {
     return new ModuleEnvironment(determineModuleSet(), permissionProviderFactory);
 }
 ```
-
-In addition to manually populating the security manager's api, the APIScanner can be used to populate it with all @API annotated classes and packages from a reflections manifest.
 
 ### Discover classes from a module
 
