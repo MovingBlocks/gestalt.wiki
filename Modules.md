@@ -43,6 +43,8 @@ Snapshot versions count as their version number, so a range of ```1.2.3``` to ``
 
 Dependencies can also be marked as ```Optional```, either true or false defaulting to false. This indicates modules that aren't required, but if present must fall within the provided version range for the module to function.
 
+By default ModuleFactory expect module metadata to be found in a file called Metadata is expected to be in a file called module.json in the root of each module.
+
 # Loading Modules
 
 ## Module Path Scanner
@@ -55,10 +57,7 @@ ModuleRegistry registry = new TableModuleRegistry();
 scanner.scan(registry, path, additionalPath);
 ```
 
-By default the ModulePathScanner expects modules to follow these structural conventions, although they can be overridden though the ModuleLoader the path scanner uses:
-* Compiled code for PathModules is expected to be under build/classes from the root path of a PathModule.
-* Metadata is expected to be in a file called module.info in the root of each module.
-
+ModulePathScanner is built on a ModuleFactory - a customized ModuleFactory can be provided to change the expected structure of modules.
 
 ## Metadata File Format
 
