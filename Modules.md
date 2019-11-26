@@ -4,33 +4,31 @@ A module is a package of code and assets that can be loaded at runtime. Each mod
 
 ## Module Types
 
-There are three types of modules supported:
+There are three types of module that are supported by ModuleFactory out of the box:
 
 ### PathModule
 
-PathModules are modules that exist as a directory - this is typically used to support modules under development.  
+PathModules are modules that exist as a directory - this is typically used to support modules under development. These are also the only type of module that support embedded libraries.  
 
 ### ArchiveModule
 
-ArchiveModules are modules that exist as an archive file - either a jar or zip file. This supports distributed modules. It is expected that these modules follow standard jar conventions for class placement.
+ArchiveModules are modules that exist as an archive file - either a jar, aar (for android) or zip file. This generally supports distributed modules. It is expected that these modules follow standard jar conventions for class placement.
 
-### ClasspathModule
+### PackageModule
 
-A ClasspathModule is a special module that represents one or more locations on the classpath - both jars and directories. This is intended to support "built-in" modules that are part of the application itself.
+A PackageModule is a module build from a location on the classpath - it contains all the classes and resources in that package. This is intended to support "built-in" modules that are part of the application itself, and provides an easy way to expose classes and assets into the module security sandbox.
 
-ClasspathModules can be constructed either from a list of classes that are representatives of the libraries to include, or from a list of CodeSources directly:
+## Reflections Manifest
+
+An important part of each module is a reflections manifest - this provides a listing of all classes and resources in the module with inheritance and annotation information. The manifest is generated using the [Reflections Library](https://code.google.com/p/reflections/). This can be done at runtime (on Java only, not Android) or preferably generated at compile time. Examples of this are here: [java](https://github.com/MovingBlocks/gestalt/blob/develop/testpack/moduleA/build.gradle), [android](https://github.com/MovingBlocks/gestalt/blob/develop/gestalt-android-testbed/build.gradle). By default ModuleFactory will load manifests named `manifest.json`, but it is also possible to register support for other manifest formats if desired.
+
+## Custom Modules
+
+It is also possible to create modules which are composed of any combination of file sources for resources, directories and archives containing classes to load and a predicate determining what already loaded classes to include in the module. The constructor for Module is:
 
 ```java
-ClasspathModule module = ClasspathModule.create(metadata, MyClass.class, AnotherClassFromAnotherLibrary.class);
-
-ClasspathModule module = ClasspathModule.create(metadata, MyClass.class.getProtectionDomain().getCodeSource());
+public Module(ModuleMetadata metadata, ModuleFileSource fileSources, Collection<File> classpaths, Reflections moduleManifest, Predicate<Class<?>> classPredicate) ...
 ```
-
-
-## Locations and Classpaths
-
-Modules provide a list of locations and classpaths that compose them. Locations are the root files and directories, while classpaths are the code locations within them.
-
 
 ## Module Metadata
 
@@ -48,22 +46,6 @@ Dependencies is a list of other modules the module requires. Each module is qual
 Snapshot versions count as their version number, so a range of ```1.2.3``` to ```2.0.0``` would include ```1.2.3-SNAPSHOT``` but not ```2.0.0-SNAPSHOT```. A real version is used over a snapshot version.
 
 Dependencies can also be marked as ```Optional```, either true or false defaulting to false. This indicates modules that aren't required, but if present must fall within the provided version range for the module to function.
-
-
-## Reflections and Reflections Cache
-
-Discovery of classes of interest within a module is supported through the [Reflections Library](https://code.google.com/p/reflections/). Each module has a Reflections fragment, which can later be combined to produce information for a loaded set of modules.
-
-Modules can include a precalculated cache of reflections results as a performance optimisation. This is expected to be in a file called reflections.cache at the root of the module. Code to do this in gradle looks like:
-
-```groovy
-Reflections reflections = new ConfigurationBuilder()
-                .addUrls(sourceSets.main.output.classesDir.toURI().toURL())
-                .setScanners(new TypeAnnotationsScanner(), new SubTypesScanner())
-                .build()
-reflections.save(sourceSets.main.output.classesDir.toString() + "/reflections.cache")
-```
-
 
 # Loading Modules
 
