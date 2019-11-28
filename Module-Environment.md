@@ -7,7 +7,7 @@ A module environment is a loaded set of modules that are available for use.
 A ModuleEnvironment requires the following during creation
 * The set of modules that will compose the environment
 * A PermissionProviderFactory - typically ModuleSecurityManager - that produces a PermissionProvider specifying the allowed permissions and classes for each module.
-* A list of BytecodeInjectors that can alter module code as it is loaded (using [Javassist](http://www.csg.ci.i.u-tokyo.ac.jp/~chiba/javassist/)).
+* Optionally a ClassLoaderProvider to use to generate the ModuleClassLoader from the module. This is used to support Android (use gestalt-android's AndroidModuleClassLoader) or to introduce byte code injection.
 * Optionally the root classloader to base the module classloaders on. If not provided the classloader providing ModuleEnvironment is used.
 
 ModuleEnvironment will create a classloader for every module providing code, chained so that dependencies are earlier in the chain that dependent modules.
@@ -29,9 +29,7 @@ This method returns all subtypes of a class from the environment. Optionally a P
 
 ```java
 getTypesAnnotatedWith(Annotation.class);
-getTypesAnnotatedWith(Annotation.class, false);
 getTypesAnnotatedWith(Annotation.class, new FromModule(environment, moduleId));
-getTypesAnnotatedWith(Annotation.class, false, new FromModule(environment, moduleId));
 ```
 
 This method returns all types marked with an annotation. The annotation must have runtime retention.
@@ -43,7 +41,7 @@ public @interface MyAnnotation {
 }
 ```
 
-By default, this will also include types with a parent marked with the annotation. This can be restricted by passing false to the 'includeViaInheritance' parameter. Additionally a predicate can be provided to further filter the result set. 
+This will also include types with a parent marked with the annotation.
 
 ### getModuleProviding
 
@@ -56,8 +54,6 @@ getModuleProviding(SomeClass.class);
 ## Considerations
 
 You should avoid mixing objects from two different ModuleEnvironments - because they have different classloader hierarchies, their types are different and not compatible. For instance, if a module introduces an interface, an object implementing that interface in one ModuleEnvironment cannot be passed to a method on an object from a different ModuleEnvironment - the second ModuleEnvironment has a distinct version of that interface.
-
-Ideally you should ensure that all instances from a ModuleEnvironment are cleaned up when the ModuleEnvironment is closed.
 
 ## Cleanup
 
