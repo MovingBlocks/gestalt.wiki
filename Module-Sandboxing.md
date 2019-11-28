@@ -82,7 +82,7 @@ Note that granting permissions requires the ```ModuleSecurityPermission.UPDATE_A
 
 #### API Classes
 
-API classes determine the classes available for import by modules.
+API classes determine the classes available for import by modules from outside of the module environment. Classes within modules do not need to be API classes - this is particularly true for package modules. However it can be desirable to have code outside of the module system available to modules - particularly core java classes like collections and String.
 
 You can grant access to classes either by package, or by class:
 
@@ -115,10 +115,10 @@ package com.example.package;
 import org.terasology.module.sandbox.API;
 ```
 
-Then you can use the APIScanner to add all the API annotated classes and packages from a classpath module into a StandardPermissionProviderFactory's permission sets:
+Then you can use the APIScanner to add all the API annotated classes and packages from a reflections manifest:
 
 ```java
-new APIScanner(standardPermissionProviderFactory).scan(buildModuleRegistry());
+new APIScanner(standardPermissionProviderFactory).scan(reflectionsManifest);
 ```
 
 If you wish an class to be available through a PermissionSet other than the base PermissionSet, this can be listed in the annotation:
@@ -135,10 +135,6 @@ The API scanner will automatically created the necessary permission sets.
 Here is a brief list of some common classes and packages to make available to modules
 
 ```java
-// The java compiler will inline calls to members of this package for constructions 
-// (possibly should limit down to specific classes in this package)
-moduleSecurityManager.addAPIPackage("sun.reflect");
-
 // These are all core Java types and static helper classes
 moduleSecurityManager.addAPIPackage("java.lang");
 moduleSecurityManager.addAPIPackage("java.lang.ref");
