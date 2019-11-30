@@ -8,7 +8,7 @@ There are three types of module that are supported by ModuleFactory out of the b
 
 ### Path Modules
 
-Path modules are modules that exist as a directory - this is typically used to support modules under development. These are also the only type of module that support embedded libraries.  
+Path modules are modules that exist as a directory - this is typically used to support modules under development. These are also the only type of module that support embedded libraries (by default in a /libs subdirectory).
 
 ### Archive Modules
 
