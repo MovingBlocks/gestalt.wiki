@@ -12,7 +12,7 @@
 
 * [[Module Environment|Module Environment]]
 
-* [[Module FileSystem|Module FileSystem]]
+* [[Module Resources|Module Resources]]
 
 * [[Module Sandboxing|Module Sandboxing]]
 
