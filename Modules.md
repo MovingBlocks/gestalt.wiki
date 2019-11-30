@@ -22,11 +22,11 @@ A package module is a module that wraps a package on the classpath - it contains
 
 By instantiating modules directly using the Module constructor, it is possible to create more esoteric modules which are combinations of the above - such as covering multiple packages and pulling in resources from an archive.
 
-## Reflections Manifest
+# Reflections Manifest
 
 An important part of each module is a reflections manifest - this provides a listing of all classes and resources in the module with inheritance and annotation information. The manifest is generated using the [Reflections Library](https://code.google.com/p/reflections/). This can be done at runtime (on Java only, not Android) or preferably generated at compile time. Examples of this are here: [java](https://github.com/MovingBlocks/gestalt/blob/develop/testpack/moduleA/build.gradle), [android](https://github.com/MovingBlocks/gestalt/blob/develop/gestalt-android-testbed/build.gradle). By default ModuleFactory will load manifests named `manifest.json`, but it is also possible to register support for other manifest formats if desired.
 
-## Module Metadata
+# Module Metadata
 
 Each module has a ModuleMetadata object that provides the id and version, as well as other metadata describing the module. The built-in information is:
 
@@ -44,22 +44,6 @@ Snapshot versions count as their version number, so a range of ```1.2.3``` to ``
 Dependencies can also be marked as ```Optional```, either true or false defaulting to false. This indicates modules that aren't required, but if present must fall within the provided version range for the module to function.
 
 By default ModuleFactory expect module metadata to be found in a file called Metadata is expected to be in a file called module.json in the root of each module.
-
-# Loading Modules
-
-## Module Factory
-
-ModuleFactory provides the ability to load modules from the file system or packages, finding and loading reflection manifests and module metadata. It is configured with default locations and formats for loading the different elements of modules - these can be customised as desired.
-
-## Module Path Scanner
-
-ModulePathScanner is the recommended way of loading modules on bulk. By providing the scanner with a ModuleRegistry and one or more paths, the scanner will find and load all modules within those paths and register them into the registry.
-
-```java
-ModulePathScanner scanner = new ModulePathScanner();
-ModuleRegistry registry = new TableModuleRegistry();
-scanner.scan(registry, path, additionalPath);
-```
 
 ## Metadata File Format
 
@@ -113,3 +97,19 @@ Integer rating = module.getMetadata().getExtension("rating", Integer.class);
 ```
 
 If the extension uses a more complicated object, a [custom Gson deserializer](https://sites.google.com/site/gson/gson-user-guide#TOC-Custom-Serialization-and-Deserialization) or type adapter can be written and registered with the MetadataReader.
+
+# Loading Modules
+
+## Module Factory
+
+ModuleFactory provides the ability to load modules from the file system or packages, finding and loading reflection manifests and module metadata. It is configured with default locations and formats for loading the different elements of modules - these can be customised as desired.
+
+## Module Path Scanner
+
+ModulePathScanner is the recommended way of loading modules on bulk. By providing the scanner with a [[Module Registry|Module Registry]] and one or more paths, the scanner will find and load all modules within those paths and register them into the registry.
+
+```java
+ModulePathScanner scanner = new ModulePathScanner();
+ModuleRegistry registry = new TableModuleRegistry();
+scanner.scan(registry, path, additionalPath);
+```
