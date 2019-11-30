@@ -53,7 +53,7 @@ ModuleFactory provides the ability to load modules from the file system or packa
 
 ## Module Path Scanner
 
-ModulePathScanner is the recommended way of loading modules on bulk. By providing the scanner with a [ModuleRegistry](Module Registry) and one or more paths, the scanner will find and load all modules within those paths and register them into the registry.
+ModulePathScanner is the recommended way of loading modules on bulk. By providing the scanner with a ModuleRegistry and one or more paths, the scanner will find and load all modules within those paths and register them into the registry.
 
 ```java
 ModulePathScanner scanner = new ModulePathScanner();
