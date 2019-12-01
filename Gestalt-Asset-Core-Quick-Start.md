@@ -4,7 +4,7 @@
 
 There are two important classes when defining a new asset type.
 
-Firstly, the AssetData class provides an implementation-agnostic (so not tied to a particular technology like OpenGL) representation of the data needed to create the asset:
+Firstly, the AssetData class provides an implementation-agnostic (so not tied to a particular technology like OpenGL) representation of the data needed to create the asset. This is the object that is used to produce an asset, often loaded from a file.
 
 ```java
 public class BookData implements AssetData {
@@ -44,7 +44,7 @@ public class Book extends Asset<BookData> {
     @Override
     protected void doReload(BookData data) {
         if (openBookId == 0) {
-            openBookId = OpenBooKLibrary.createBook();
+            openBookId = OpenBookLibrary.createBook();
         }
         OpenBookLibrary.writeTitle(openBookId, data.getTitle());
         OpenBookLibrary.writeBody(openBookId, data.getBody());
@@ -72,21 +72,18 @@ public class BookFactory implements AssetFactory<Book, BookData> {
 }
 ```
 
-although if your constructor meets the signature, you may be able to get away with a method reference (e.g. ```(AssetFactory<Book, BookData>) BookAsset::new```)
+although if your constructor matches the signature, you may be able to get away with a method reference (e.g. ```(AssetFactory<Book, BookData>) BookAsset::new```)
 
 ## Establishing an AssetTypeManager
 
-AssetTypeManager is is the central manager for all asset types. ModuleAwareAssetTypeManager is the recommended asset type manager that hooks into a ModuleEnvironment and makes available assets from within the module's files.
-
-When setting up the ModuleAwareAssetTypeManager, you can register core asset types - these will survive environment switches with their assets either reloaded (if still available in the new environment) or disposed. 
+AssetTypeManager is is the central manager for all asset types. ModuleAwareAssetTypeManagerImpl is the recommended asset type manager that hooks into gestalt-module's ModuleEnvironment and makes available assets from within the module's files.
 
 ```java
-ModuleAwareAssetTypeManager assetTypeManager = new ModuleAwareAssetTypeManager();
-assetTypeManager.registerCoreAssetType(Book.class, Book::new, "books");
-assetTypeManager.switchEnvironment(moduleEnvironment);
+ModuleAwareAssetTypeManager assetTypeManager = new ModuleAwareAssetTypeManagerImpl();
+assetTypeManager.createAssetType(Book.class. Book::new, "book"); // Expects book files to be found in the "book" directory
 ```
 
-You can also have asset types automatically register using the @RegisterAssetType annotation:
+You can also have asset types defined in modules automatically register using the @RegisterAssetType annotation:
 
 ```java
 import org.terasology.assets.module.annotations.RegisterAssetType;
@@ -97,8 +94,15 @@ public class Book extends Asset<BookData> {
 }
 ```
 
-When using the ModuleAwareAssetTypeManager, modules are expected to have the following directory structure for assets:
+Calling
 
+```java
+assetTypeManager.switchEnvironment(environment)
+```
+
+Will then register all annotated asset types, and make available assets from that environment. It will also clean up all asset types and assets loaded from the previous environment.
+
+When using the ModuleAwareAssetTypeManager, modules are expected to have the following directory structure for assets:
 
 ```\assets\assetFolderName``` - normal assets
 
@@ -106,7 +110,7 @@ When using the ModuleAwareAssetTypeManager, modules are expected to have the fol
 
 ```\overrides\moduleName\assetFolderName``` - for overrides
 
-where the assetFolderName is the folderName in the annotation or ```registerCoreAssetType()``` method call.
+where the assetFolderName is the folderName in the annotation or ```createAssetType``` method call.
 
 ## Asset Formats
 
