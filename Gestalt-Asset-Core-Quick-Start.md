@@ -1,5 +1,3 @@
-# Gestalt Asset Core Quick Start
-
 ## Defining an Asset type
 
 There are two important classes when defining a new asset type.
@@ -116,24 +114,28 @@ where the assetFolderName is the folderName in the annotation or ```createAssetT
 
 Specific to the ModuleAwareAssetTypeManager is support for Asset Formats - these are used to load assets from files within modules and convert them into asset data.
 
-For simple formats, this can be done as simple as:
-
 ```java
 @RegisterAssetFileFormat
 public class BookFileFormat extends AbstractAssetFileFormat<BookData> {
 
     public BookFileFormat() {
         // Supported file extensions
-        super("book");
+        super("txt");
     }
 
     @Override
     public BookData load(ResourceUrn urn, List<AssetDataFile> inputs) throws IOException {
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputs.get(0).openStream(), Charsets.UTF_8))) {
+        try (BufferedReader reader = inputs.get(0).openReader()) {
             return new BookData(CharStreams.readLines(reader));
         }
     }
 }
+```
+
+Formats can be registered by annotation, or by adding them into an asset type's AssetFileDataProducer:
+
+```java
+assetTypeManager.getAssetFileDataProducer(bookAssetType).addAssetFormat(new TextBookFormat());
 ```
 
 ## Supplemental Formats
@@ -151,7 +153,7 @@ public class TextMetadataFileFormat extends AbstractAssetAlterationFileFormat<Te
 
     @Override
     public void apply(AssetDataFile input, TextData assetData) throws IOException {
-        try (InputStreamReader reader = new InputStreamReader(input.openStream(), Charsets.UTF_8)) {
+        try (BufferedReader reader = input.openReader()) {
             String metadata = Joiner.on("/n").join(CharStreams.readLines(reader));
             assetData.setMetadata(metadata);
         }
@@ -186,7 +188,7 @@ public class TextDeltaFileFormat extends AbstractAssetAlterationFileFormat<TextD
 
     @Override
     public void apply(AssetDataFile input, TextData assetData) throws IOException {
-        try (InputStreamReader reader = new InputStreamReader(input.openStream(), Charsets.UTF_8)) {
+        try (BufferedReader reader = input.openReader()) {
             // Apply changes to the provided TextData based on the input
         }
     }
@@ -207,6 +209,7 @@ It is also possible to get a set of available asset urns:
 ```java
 Set<ResourceUrn> bookUrns = assetManager.getAvailableAssets(Book.class);
 ```
+It is also possible to work with an AssetType directly in much the same manner.
 
 ## Programatically creating/reloading Assets
 
@@ -265,9 +268,39 @@ public class BookDataProducer implements AssetDataProducer<BookData> {
 
 ## Disposing Assets
 
-Assets can be disposed using the ```dispose()``` method. This activates their disposal hook to clean up any resources they use and removes them from asset management. After disposal an asset cannot be used or reloaded.
+If an asset has special resources that need to be disposed, this can be handled by registering a disposal action in their constructor. It is advisable that these actions do not reference the asset - the disposal system is designed to allow an asset to be disposed after it is garbage collected, and having the disposal hook reference the asset would prevent this. Often you will want to place the resources that need to be disposed inside the disposal action as a result.
 
-Additionally any instance assets that are no longer being referenced are automatically queued for disposal, which can be trigger by ```AssetType::processDisposal``` or ```AssetTypeManager::disposedUnusedAssets```.
+```java
+public class Book extends Asset<BookData> {
+
+    private BookDisposalAction bookResources;
+
+    public Book(ResourceUrn urn, AssetType<?, BookData> type, BookData data) {
+        super(urn, type, new BookDisposalAction);
+        reload(data);
+    }
+
+    private static class DisposalAction implements Runnable {
+
+        private static final Logger logger = LoggerFactory.getLogger(DisposalAction.class);
+        private ResourceUrn urn;
+
+        public DisposalAction(ResourceUrn urn) {
+            this.urn = urn;
+        }
+
+        @Override
+        public void run() {
+            logger.info("Disposed: {}", urn);
+        }
+    }
+}
+
+```
+
+Assets can be disposed using the ```dispose()``` method. This cleans up any resources they use and removes them from asset management. After disposal an asset cannot be used or reloaded.
+
+Additionally assets that are garbage collected are automatically queued for disposal, which can be trigger by ```AssetType::processDisposal``` or ```AssetTypeManager::disposedUnusedAssets```.
 
 All assets are disposed when AssetTypes are closed.
 
