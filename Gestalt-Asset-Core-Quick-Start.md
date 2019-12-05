@@ -311,40 +311,43 @@ If using ModuleAwareAssetTypeManager, when switching environments any loaded ass
 Each asset has a disposal hook, onto which an action to enact when an asset is disposed can be registered. It is advisable that these actions do not reference the asset - the disposal hook system is designed to allow an asset to be disposed after it is garbage collected, and having the disposal hook reference the asset would prevent it being garbage collected. Often you will want to place the resources that need to be disposed inside the disposal action as a result.
 
 ```
-public class OpenGLTexture {
-    private final TextureResources resources;
+public class OpenGLTexture extends Asset<TextureData> {
+    private final TextureResources resources = new TextureResources();
 
     public OpenGLTexture(ResourceUrn urn, AssetType<?, TextureData> assetType, TextureData data) {
-        super(urn, assetType);
-        this.resources = new TextureResources();
+        super(urn, assetType, resources);
         getDisposalHook().setDisposeAction(resources);
         reload(data);
     }
 
-    private static class TextureResources implements Runnable {
+    @Override
+    protected void doReload(TextureData data) {
+        if (resources.id == 0) {
+            resources.id = OpenGL.createTexture();
+        }
+        OpenGL.loadTexture(resources.id, data.bytes);
+    }
+
+    private static class TextureResources implements DisposableResource {
 
         private volatile int id;
 
-        private final List<Runnable> disposalSubscribers = Lists.newArrayList();
-
         @Override
-        public void run() {
+        public void close() {
             if (id != 0) {
                OpenGL.deleteTexture(id);
                id = 0;
             }
         }
-
-        public int getId() {
-            return id;
-        }
     }
 }
 ```
 
-## Reload assets changed on disk
+Any asset that is garbage collected has its disposable resource queued for disposal, which can be triggered as desired - either at an appropriate time like a loading screen, or just every so often:
 
-ModuleAwareAssetTypeManager allows assets changing on disk to be reloaded, using the ```reloadChangedOnDisk()``` method. This will work for any asset in a directory module.
+```java
+  assetTypeManager.disposedUnusedAssets();
+```
 
 ## Redirects
 
@@ -364,17 +367,17 @@ Redirects engine:test to engine:newTarget.
 It is possible to attempt to obtain an asset with an incomplete urn (missing the moduleName).
 
 ```java
-// Will return an asset iff there is only one module providing an asset with the resourceName "myBook"
+// Will return an asset if and only if there is only one module providing an asset with the resourceName "myBook"
 Optional<Book> myBook = assetManager.getAsset("mybook", Book.class);
 // Will return a list of all possible ResourceUrns with an resourceName "myBook"
-Set<ResourceUrn> options = resolve("mybook", Book.class);
+Set<ResourceUrn> options = assetManager.resolve("mybook", Book.class);
 ```
 
 This can be further tailored by providing a module context to resolve within. This will restrict the search for possible assets to the specified module and its dependency tree. Additionally if an asset from that module has the desired resourceName it will be used.
 
 ```java
 Optional<Book> myBook = assetManager.getAsset("mybook", Book.class, new Name("engine"));
-Set<ResourceUrn> options = resolve("mybook", Book.class, new Name("engine"));
+Set<ResourceUrn> options = assetManager.resolve("mybook", Book.class, new Name("engine"));
 ```
 
 It is also possible to specify a context using the ContextManager - this will automatically be used if no context is specified. This can be leveraged to set the context for all resolutions to a desired module before executing code from that module.
@@ -383,4 +386,17 @@ It is also possible to specify a context using the ContextManager - this will au
 try (Context ignored = ContextManager.beginContext(new Name("engine")) {
     Optional<Book> myBook = assetManager.getAsset("mybook", Book.class);
 }
+```
+
+## Reload assets changed on disk
+
+In Java or Android with API version 26+, it is possible to set up gestalt-asset-core to reload assets when they change on disk by using AutoReloadAssetTypeManager:
+
+```java
+  // This is an extended ModuleAwareAssetTypeManager
+  AutoReloadAssetTypeManager reloadingTypeManager = new AutoReloadAssetTypeManager();
+  // Register asset types, formats, and so forth as usual
+  reloadingTypeManager.switchEnvironment(moduleEnvironment);
+  // Every frame or as desired, check for changed assets
+  reloadingTypeManager.reloadChangedAssets();
 ```
