@@ -3,6 +3,7 @@ gestalt-entity-system is an implementation of an Entity System - an approach for
 Major features include:
 
 * Core framework for creating and managing entities.
+* Copy based approach to storing and retrieving components protects from misuse and accidental sharing of components between entities.
 * Optimised entity iteration.
 * Event system for generically interacting with entities - send events against entities and register receivers based on the components they react to).
 * Lifecycle events for reacting to changes to an entity.
