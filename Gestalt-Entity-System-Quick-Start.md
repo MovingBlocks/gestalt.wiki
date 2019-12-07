@@ -12,3 +12,20 @@ The core elements of an entity system are:
 
 **Prefabs** are recipes for creating entities. A prefab may be for a single entity, or for a collection of related entities. For example, a vehicle might be comprised of a main entity for the vehicle, an entity for each wheel and an entity for an attached turret.
 
+## Component types
+
+## Setting up the entity system
+
+## Working with components
+
+## Iterating entities
+
+## Sending events
+
+## Setting up event handlers
+
+## Lifecycle events
+
+## Prefabs
+
+## Concurrency
