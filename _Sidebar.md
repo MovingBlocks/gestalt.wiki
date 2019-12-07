@@ -19,3 +19,7 @@
 [[Gestalt Asset Core|Gestalt Asset Core]]
 
 * [[Quick Start|Gestalt Asset Core Quick Start]]
+
+[[Gestalt Entity System|Gestalt Entity System]]
+
+* [[Quick Start|Gestalt Entity System Quick Start]]
