@@ -14,6 +14,49 @@ The core elements of an entity system are:
 
 ## Component types
 
+Components types are defined as classes implementing the Component interface.
+
+```java
+public final class HealthComponent implements Component<HealthComponent> {
+  private int maxHealth = 100;
+  private int health = 100;
+
+  public HealthComponent () {
+  }
+
+  public HealthComponent(HealthComponent other) {
+    copy(other);
+  }
+
+  private int getMaxHealth() {
+    return maxHealth;
+  }
+
+  private void setMaxHealth(int value) {
+    this.maxHealth = value;
+  }
+
+  private int getHealth() {
+    return health;
+  }
+
+  private void setHealth(int value) {
+    this.health = value;
+  }
+
+  public void copy(BasicComponent other) {
+    this.maxHealth = other.maxHealth;
+    this.health = other.health;
+  }
+}
+```
+
+Component classes must implement a copy method. They may optionally implement a copy constructor in addition to an empty constructor. The copy method is very important - gestalt entity system copies components into its entity stores and then copies them back out when requested, so any value that isn't copied will be lost. Copies should be deep, so that components do not end up sharing references to mutable objects.
+
+Some general rules when implementing components:
+* Component should generally not inherit other components. For instance, you should not have a SpherePhysics component inheriting a Physics component. Rather, you would have a SphereCollider component and a Physics component, and behaviour would be driven by an entity having both. Remember entity systems are a compositional approach, not inheritance driven.
+* Components should not reference other components. They may reference entities (via EntityRef) and component types (via Class<? extends Component>).
+
 ## Setting up the entity system
 
 ## Working with components
