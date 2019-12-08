@@ -161,6 +161,29 @@ while (iterator.next()) {
 
 ## Sending events
 
+An event is a signal that can be sent against an entity, and handled based on the components that entity has. An event is created by implementing the Event interface:
+
+```java
+public class DamageEvent implements Event {
+  private int amount;
+  private DamageType damageType;
+
+  public DamageEvent(int amount, DamageType type) {
+    this.amount= amount;
+    this.damageType = type;
+  } 
+
+  public int getAmount() {
+    return amount;
+  }
+
+  public DamageType getDamageType() {
+    return damageType;
+  }
+}
+```
+
+
 ## Setting up event handlers
 
 ## Lifecycle events
