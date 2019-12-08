@@ -128,6 +128,12 @@ Otherwise a destroyed entity will act as an entity with no components and ignore
 
 ## NullEntityRef
 
+NullEntityRef is a special EntityRef that should be used for unset entities rather than ```null``` - it behaves much like a deleted entity. This avoids the need to null check EntityRef variables.
+
+```java
+private EntityRef attachedEntity = NullEntityRef.get();
+```
+
 ## Iterating entities
 
 ## Sending events
