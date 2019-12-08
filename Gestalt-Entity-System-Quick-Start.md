@@ -79,7 +79,54 @@ for (Class<? extends Component> componentType : environment.getSubtypesOf(Compon
 EntityManager entityManager = new CoreEntityManager(stores);
 ```
 
-## Working with components
+## Working with entities
+
+An entity can be created with the entity manager:
+
+```java
+EntityRef entity = entityManager.createEntity();
+EntityRef entityWithComponents = entityManager.createEntity(component1, component2, ...);
+```
+
+Entities are generally referenced by an EntityRef. This provides functionality to retrieve, set or remove components:
+
+```java
+entity.setComponent(new LocationComponent());
+HealthComponent health = entity.getComponent(HealthComponent.class).orElse(null);
+entity.removeComponent(HealthComponent.class);
+```
+
+Components are copied in or out of entities - changes to components never affect an entity until they EntityRef::setComponent is used to update it. For maximum performance when working with many entities it is best to reuse components:
+
+```java
+LocationComponent location = new LocationComponent();
+for (EntityRef entity : entities) {
+  entity.getComponent(location);
+  // location is now a copy of entity's location
+  location.setY(location.getY() + 10f);
+  entity.setComponent(location);
+  // entity's location is now updated
+}
+```
+
+Entities can be destroyed using EntityRef::delete. When this is called:
+* All components are removed from the entity.
+* The EntityRef is marked as deleted.
+* The entity's id is freed up for reuse.
+
+It is important to reference entities using their EntityRef rather than id, as this allows the reference to be invalidated when the entity is destroyed - otherwise there will be issues when the id is reused.
+
+The existence of an entity can be checked for using EntityRef::exists
+
+```java
+if (entity.exists()) {
+  update(entity);
+}
+```
+
+Otherwise a destroyed entity will act as an entity with no components and ignore attempts to alter it.
+
+## NullEntityRef
 
 ## Iterating entities
 
