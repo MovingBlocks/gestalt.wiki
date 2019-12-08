@@ -136,6 +136,29 @@ private EntityRef attachedEntity = NullEntityRef.get();
 
 ## Iterating entities
 
+Iterating over entities with a particular component types or set of component types is a common use case - for example, rendering all entities with a Mesh component every frame:
+
+```java
+MeshComponent meshComp = new MeshComponent();
+LocationComponent locationComp = new LocationComponent();
+EntityIterator iterator = entityManager.iterate(meshComp, locationComp);
+while (iterator.next()) {
+  render(locationComp, meshComp);
+}
+```
+
+For maximum performance when iterating entities and updating components, you should avoid repeatedly dereferencing component stores - this includes using EntityRef's setComponent method. Instead you can obtain the component stores before the loop and use them directly.
+
+```java
+ComponentStore<LocationComponent> locationStore = entityManager.getComponentStore(LocationComponent.class)
+LocationComponent locationComp = new LocationComponent();
+EntityIterator iterator = entityManager.iterate(locationComp);
+while (iterator.next()) {
+  locationComp.setY(locationComp.getY() + 10);
+  locationStore.set(iterator.getEntity().getId(), locationComp);
+}
+```
+
 ## Sending events
 
 ## Setting up event handlers
