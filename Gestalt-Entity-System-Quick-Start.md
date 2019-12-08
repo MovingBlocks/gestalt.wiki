@@ -59,6 +59,26 @@ Some general rules when implementing components:
 
 ## Setting up the entity system
 
+To set up the entity system, first you will want to create a component store for each type of component the entity system should support. There are two main choices for component store:
+
+* ArrayComponentStore is a high performing component store, but uses memory based on the total number of entities, regardless of whether they have a component or not. It should be used at least for all component types that are frequently present on entities, and potentially for other component types if memory is not an issue.
+* SparseComponentStore has potentially lower performance, but a much smaller memory footprint in situations where a component has less frequent use. It should be be used for component types which are less commonly used.
+
+Additionally both types of component store can be wrapped in a ConcurrentComponentStore - this provides thread safety for read and write operations across threads. Note that this does not protect against lost update situations where a thread reads a component and then later writes it without knowing it has been changed by another thread in the meantime - that would require some sort of locking or transaction system which is not provided by gestalt-entity-system.
+
+If using gestalt-module, it is possible to discover all component subtypes from the ModuleEnvironment.
+
+```java
+ComponentManager componentManager = new ComponentManager();
+
+List<ComponentStore<?>> stores = Lists.newArrayList();
+for (Class<? extends Component> componentType : environment.getSubtypesOf(Component.class)) {
+  stores.add(new ConcurrentComponentStore(new ArrayComponentStore(componentManager.getType(componentType))));
+}
+
+EntityManager entityManager = new CoreEntityManager(stores);
+```
+
 ## Working with components
 
 ## Iterating entities
@@ -72,3 +92,5 @@ Some general rules when implementing components:
 ## Prefabs
 
 ## Concurrency
+
+## Performance
