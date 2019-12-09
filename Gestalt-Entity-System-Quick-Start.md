@@ -161,6 +161,8 @@ while (iterator.next()) {
 
 ## Sending events
 
+### Defining events
+
 An event is a signal that can be sent against an entity, and handled based on the components that entity has. An event is created by implementing the Event interface:
 
 ```java
@@ -183,8 +185,56 @@ public class DamageEvent implements Event {
 }
 ```
 
+### Defining Event Handlers
 
-## Setting up event handlers
+### Defining Event Receivers
+
+Another way to receive events is using the ```@ReceiveEvent``` annotation on methods of a system or other class. These objects can then be processed to generate event handlers.
+
+```java
+public class HealthSystem {
+
+  // Called when a DamageEvent is sent to an entity with a HealthComponent
+  @ReceiveEvent(components = HealthComponent.class)
+  public EventResult onDamage(DamageEvent event, EntityRef entity) {
+    entity.getComponent(HealthComponent.class).ifPresent(health -> {
+      health.setAmount(health.getAmount() - damage.getAmount());
+      entity.setComponent(health);
+    });
+    return EventResult.CONTINUE;
+  }
+
+  // Also called when a DamageEvent is sent to an entity with a HealthComponent, but provides the health component
+  @ReceiveEvent
+  public EventResult onDamage(DamageEvent event, EntityRef entity, HealthComponent healthComp) {
+    healthComp.setAmount(health.getAmount() - damage.getAmount());
+    entity.setComponent(health);
+    return EventResult.CONTINUE;
+  }
+}
+```
+
+The expected signature for an event receiving method is ```EventResult func(Event, EntityRef, Component...)```. The method will only be called if all required components are present on the entity, both from the method signature and from the annotation.
+
+In some cases order in which events are processed by multiple methods can matter. In these cases the ```@Before``` and ```@After``` annotation can be used:
+
+```java
+public class ShieldSystem {
+
+  @Before(HealthSystem.class)
+  @ReceiveEvent
+  public EventResult blockDamage(DamageEvent event, EntityRef entity, ShieldComponent shield) {
+    event.setAmount(Math.max(0, event.getAmount() - shield.getDamageBlocked()));
+    return EventResult.CONTINUE;
+  }
+}
+```
+
+EventResult can be used to stop the event continuing to further system by returning EventResult.COMPLETE or EventResult.CANCEL. The difference between these is whether the event is considered to have completed successfully - this doesn't currently matter, but could in future event system variants.
+
+### Setting up an EventSystem
+
+
 
 ## Lifecycle events
 
