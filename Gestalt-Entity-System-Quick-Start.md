@@ -28,19 +28,19 @@ public final class HealthComponent implements Component<HealthComponent> {
     copy(other);
   }
 
-  private int getMaxHealth() {
+  public int getMaxHealth() {
     return maxHealth;
   }
 
-  private void setMaxHealth(int value) {
+  public void setMaxHealth(int value) {
     this.maxHealth = value;
   }
 
-  private int getHealth() {
+  public int getHealth() {
     return health;
   }
 
-  private void setHealth(int value) {
+  public void setHealth(int value) {
     this.health = value;
   }
 
@@ -198,7 +198,7 @@ public class HealthSystem {
   @ReceiveEvent(components = HealthComponent.class)
   public EventResult onDamage(DamageEvent event, EntityRef entity) {
     entity.getComponent(HealthComponent.class).ifPresent(health -> {
-      health.setAmount(health.getAmount() - damage.getAmount());
+      health.setAmount(health.getAmount() - event.getAmount());
       entity.setComponent(health);
     });
     return EventResult.CONTINUE;
