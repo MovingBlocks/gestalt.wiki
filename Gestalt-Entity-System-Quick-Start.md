@@ -280,6 +280,33 @@ This is generally only useful for implementing component lifecycle events.
 
 ## Lifecycle events
 
+Lifecycle events are special events that are sent when entities are changed. There are three such events:
+
+* **OnAdded** when components are added to an entity.
+* **OnChanged** when components are modified.
+* **OnRemoved** when components are removed.
+
+Sending of these events make use of the triggering components feature of event system, so if you have an event handler subscribing to the OnAdded event that requires a HealthComponent and ShieldComponent, it will only be called when one or both of those components is added (and the other component is present).
+
+Setting up the lifecycle events has two parts - one is the LifecycleEventManager, which tracks entity changes and sends cached events when requested, and the other is wrapping component stores with the LifecycleAwareComponentStore wrapper.
+
+Then, regularly, call LifecycleEventManager#sendPendingEvents to send any lifecycle events.
+
+LifecycleEventManager accumulates lifecycle events so they can be sent as batches. It will also attempt to drop events that cease to be relevant if there are multiple events involving the same component.
+
+```java
+LifecycleEventManager lifecycleEventManager = new LifecycleEventManager();
+
+List<ComponentStore<?>> stores = Lists.newArrayList();
+for (Class<? extends Component> componentType : environment.getSubtypesOf(Component.class)) {
+    stores.add(new ConcurrentComponentStore(new LifecycleAwareComponentStore(new ArrayComponentStore(componentManager.getType(componentType)), lifecycleEventManager)));
+}
+entityManager = new CoreEntityManager(stores);
+
+// Regularly, at least once a frame
+lifecycleEventManager.sendPendingEvents(eventSystem);
+```
+
 ## Prefabs
 
 ## Concurrency
