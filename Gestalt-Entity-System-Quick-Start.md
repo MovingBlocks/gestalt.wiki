@@ -256,11 +256,27 @@ eventSystem.registerHandler(DamageEvent.class, shieldHandler, /* before handlers
 // Register EventReceiver annotated methods
 EventReceiverMethodSupport = new EventReceiverMethodSupport();
 eventReceiverMethodSupport.register(someEventReceiverObject, eventSystem);
-
 ```
 
-
 ### Sending and Processing events
+
+Events can be sent with the send method, with the event and the entity it is being sent against.
+
+```java
+eventSystem.send(event, entity);
+```
+
+If the event is annotated with the ```@Synchronous``` annotation, then it will be processed straight away. Otherwise it will be processed later - by default when processEvents is called.
+
+```java
+eventSystem.processEvents();
+```
+
+It is possible to also send events with a list of triggering events. This has effects on event sending:
+1. The entity will act as if it has those components, even if it doesn't.
+2. Only event handlers that require the triggering components will be called.
+
+This is generally only useful for implementing component lifecycle events.
 
 ## Lifecycle events
 
