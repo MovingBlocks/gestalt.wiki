@@ -187,6 +187,18 @@ public class DamageEvent implements Event {
 
 ### Defining Event Handlers
 
+EventHandlers can be registered to receive events:
+
+```java
+public class MyEventHandler<DamageEvent> {
+
+    public EventResult onEvent(DamageEvent event, EntityRef entity) {
+      // Do something
+      return EventResult.CONTINUE;
+    }
+}
+```
+
 ### Defining Event Receivers
 
 Another way to receive events is using the ```@ReceiveEvent``` annotation on methods of a system or other class. These objects can then be processed to generate event handlers.
@@ -214,7 +226,7 @@ public class HealthSystem {
 }
 ```
 
-The expected signature for an event receiving method is ```EventResult func(Event, EntityRef, Component...)```. The method will only be called if all required components are present on the entity, both from the method signature and from the annotation.
+The expected signature for an event receiving method is ```EventResult func(Event, EntityRef, Component...)```. The method will only be called if all required components are present on the entity or relevant to the event, both from the method signature and from the annotation.
 
 In some cases order in which events are processed by multiple methods can matter. In these cases the ```@Before``` and ```@After``` annotation can be used:
 
@@ -230,11 +242,25 @@ public class ShieldSystem {
 }
 ```
 
-EventResult can be used to stop the event continuing to further system by returning EventResult.COMPLETE or EventResult.CANCEL. The difference between these is whether the event is considered to have completed successfully - this doesn't currently matter, but could in future event system variants.
+EventResult can be used to stop the event continuing to further systems by returning EventResult.COMPLETE or EventResult.CANCEL. The difference between these is whether the event is considered to have completed successfully - this doesn't currently matter, but could in future event system variants.
 
-### Setting up an EventSystem
+### Setting up the EventSystem
+
+```java
+EventSystem eventSystem = new EventSystem();
+// Register a handler that will be called for entities with a HealthComponent.
+eventSystem.registerHandler(DamageEvent.class, reduceHealthHandler, HealthComponent.class /* other required components can be listed*/);
+// Register a handler that will be called before the reduceHealthHandler
+eventSystem.registerHandler(DamageEvent.class, shieldHandler, /* before handlers */ reduceHealthHandler.getClass(), /* after handlers */ Collections.emptySet(), ShieldComponent.class)
+
+// Register EventReceiver annotated methods
+EventReceiverMethodSupport = new EventReceiverMethodSupport();
+eventReceiverMethodSupport.register(someEventReceiverObject, eventSystem);
+
+```
 
 
+### Sending and Processing events
 
 ## Lifecycle events
 
