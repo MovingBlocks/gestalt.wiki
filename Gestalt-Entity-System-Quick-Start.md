@@ -297,11 +297,15 @@ LifecycleEventManager accumulates lifecycle events so they can be sent as batche
 ```java
 LifecycleEventManager lifecycleEventManager = new LifecycleEventManager();
 
-List<ComponentStore<?>> stores = Lists.newArrayList();
+List<LifecycleAwareComponentStore<?>> lifecycleComponentStores = new ArrayList<>();
+List<ComponentStore<?>> stores = new ArrayList<>();
 for (Class<? extends Component> componentType : environment.getSubtypesOf(Component.class)) {
-    stores.add(new ConcurrentComponentStore(new LifecycleAwareComponentStore(new ArrayComponentStore(componentManager.getType(componentType)), lifecycleEventManager)));
+    LifecycleAwareComponentStore lifecycleStore = new LifecycleAwareComponentStore(new ArrayComponentStore(componentManager.getType(componentType)), lifecycleEventManager);
+    lifecycleComponentStores.add(lifecycleStore);
+    stores.add(new ConcurrentComponentStore(lifecycleStore ));
 }
 entityManager = new CoreEntityManager(stores);
+lifecycleComponentStores.foreach(store -> store.setEntityManager(entityManager));
 
 // Regularly, at least once a frame
 lifecycleEventManager.sendPendingEvents(eventSystem);
