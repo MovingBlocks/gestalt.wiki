@@ -308,6 +308,29 @@ lifecycleEventManager.sendPendingEvents(eventSystem);
 
 ## Prefabs
 
+Prefabs are recipes or templates for entities. Prefabs are supported as an asset type which can be registered with gestalt-asset-core:
+
+```java
+Setup
+``
+
+Prefabs are json files. A basic prefab can define a single entity:
+```json
+// Prefab with single entity
+```
+
+More complex prefabs can define multiple related entities:
+```json
+// Prefab with multiple related entities
+```
+
+Prefabs are instantiated with the EntitySystem:
+
+```java
+```
+
+Because prefabs are just a type of asset, they can be used as a variable on a component. This allows for some interesting use cases - for example, a weapon component could have a prefab for the bullet it spawns, allowing it to be used generically for many sorts of weapons (such as a weapon that fires pies).
+
 ## Concurrency
 
 ## Performance
