@@ -385,4 +385,22 @@ Because prefabs are just a type of asset, they can be used as a variable on a co
 
 ## Concurrency
 
+Much of the entity system is designed to be thread safe, however it does not build in a transaction system so some care should still be used.
+
+Reading components and sending events are safe from any thread.
+
+Writing components and processing events should be limited to a single thread. While writing components is thread safe and atomic, nothing inherently prevents multiple threads reading and making different changes to the same components, resulting in lost updates or missed state. This can be alleviated by adding some sort of entity-level locking mechanism or similar. It is worth noting the provided LifecycleEventManager will break in the presence of multi-thread interactions, so this would need to be addressed as well if lifecycle events are being used.
+
 ## Performance
+
+For improved performance, an additional library gestalt-es-perf provides improved mechanisms for working with ComponentTypes and EventReceiving methods that can be plugged into ComponentManager and EventReceiverMethodSupport respectively. These make use of functionality available in more recent jdk or android versions, which replace the default reflections based mechanisms.
+
+```java
+// Available in Java 7+
+ComponentManager componentManager = new ComponentManager(new MethodHandleComponentTypeFactory());
+// Available in Java 8+
+ComponentManager componentManager = new ComponentManager(new LambdaComponentTypeFactory());
+
+// Available in Java 7+
+EventReceiverMethodSupport eventReceiverMethodSupport = new EventReceiverMethodSupport(MethodHandleEventHandle::new);
+```
