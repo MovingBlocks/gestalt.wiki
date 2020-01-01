@@ -316,10 +316,9 @@ AssetFileDataProducer<PrefabData> prefabDataProducer = assetTypeManager.getAsset
 prefabDataProducer.addAssetFormat(new PrefabJsonFormat.Builder(moduleEnvironment, componentManager, assetManager).create());
 ```
 
-Prefabs are json files. A basic prefab can define a single entity:
+Prefabs are json files. A basic prefab can define a single entity (this one defines a single entity with a Sample component with name = "Test Name"):
 ```json
 {
-  // Single entity with a Sample component with name = "Test Name"
   "entity": {
     "sample": {
       "name": "Test Name"
@@ -328,10 +327,9 @@ Prefabs are json files. A basic prefab can define a single entity:
 }
 ```
 
-More complex prefabs can define multiple related entities:
+More complex prefabs can define multiple related entities (this one defines two entities, where the root entity has a reference to the second entity):
 ```json
 {
-  // Two entity prefab, one entity called "root", the other "second"
   "entities" : {
     "root": {
       "sample": {
