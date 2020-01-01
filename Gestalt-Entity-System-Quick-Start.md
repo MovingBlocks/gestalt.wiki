@@ -311,22 +311,76 @@ lifecycleEventManager.sendPendingEvents(eventSystem);
 Prefabs are recipes or templates for entities. Prefabs are supported as an asset type which can be registered with gestalt-asset-core:
 
 ```java
-Setup
-``
+AssetType<Prefab, PrefabData> prefabAssetType = assetTypeManager.createAssetType(Prefab.class, Prefab::new, "prefabs");
+AssetFileDataProducer<PrefabData> prefabDataProducer = assetTypeManager.getAssetFileDataProducer(prefabAssetType);
+prefabDataProducer.addAssetFormat(new PrefabJsonFormat.Builder(moduleEnvironment, componentManager, assetManager).create());
+```
 
 Prefabs are json files. A basic prefab can define a single entity:
 ```json
-// Prefab with single entity
+{
+  // Single entity with a Sample component with name = "Test Name"
+  "entity": {
+    "sample": {
+      "name": "Test Name"
+    }
+  }
+}
 ```
 
 More complex prefabs can define multiple related entities:
 ```json
-// Prefab with multiple related entities
+{
+  // Two entity prefab, one entity called "root", the other "second"
+  "entities" : {
+    "root": {
+      "sample": {
+        "name": "Test Name"
+      },
+      "reference": {
+        "reference": "this:second"
+      }
+    },
+    "second": {
+      "sample": {
+        "name": "Second Entity"
+      }
+    }
+  }
+}
 ```
 
-Prefabs are instantiated with the EntitySystem:
+Multiple entity prefabs should have a root entity - this is the entity returned when creating the prefab when not asking for all entities. Any entity in the prefab named "root" will be this entity - alternatively the root entity can be explicitly specified:
+
+```json
+{
+  "root" : "first",
+  "entities" : {
+    "second": {
+      "sample": {
+        "name": "Second Entity"
+      }
+    },
+    "first": {
+      "sample": {
+        "name": "Test Name"
+      },
+      "reference": {
+        "reference": "this:second"
+      }
+    }
+  }
+}
+```
+
+EntityRef attributes of components can be specified as part of a prefab. To specify another entity in the same prefab, the format used is "this:entityName" as demonstrated above. It is also possible to specify another prefab with that prefab's resource urn, in which case that prefab will also be instantiated and the root entity populated into the attribute.
+
+Prefabs are instantiated with the EntityManager:
 
 ```java
+// Note: all entities required by the prefab will be created, but only the root entity will be returned.
+EntityRef rootEntity = entityManager.createEntity(prefab);
+Map<Name, EntityRef> allEntities = entityManager.createEntities(prefab);
 ```
 
 Because prefabs are just a type of asset, they can be used as a variable on a component. This allows for some interesting use cases - for example, a weapon component could have a prefab for the bullet it spawns, allowing it to be used generically for many sorts of weapons (such as a weapon that fires pies).
