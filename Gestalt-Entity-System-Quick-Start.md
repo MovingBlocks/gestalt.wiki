@@ -247,7 +247,7 @@ EventResult can be used to stop the event continuing to further systems by retur
 ### Setting up the EventSystem
 
 ```java
-EventSystem eventSystem = new EventSystem();
+EventSystem eventSystem = new EventSystemImpl();
 // Register a handler that will be called for entities with a HealthComponent.
 eventSystem.registerHandler(DamageEvent.class, reduceHealthHandler, HealthComponent.class /* other required components can be listed*/);
 // Register a handler that will be called before the reduceHealthHandler
