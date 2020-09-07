@@ -22,6 +22,4 @@ Major features include:
 
 [[Module Environment|Module Environment]]
 
-[[Module FileSystem|Module FileSystem]]
-
 [[Module Sandboxing|Module Sandboxing]]
